@@ -203,20 +203,19 @@
             </section>
 
         </div>
-
-     <footer class="bg-white border-t border-slate-100 py-12 mt-10 w-full">
-        <div class="max-w-7xl mx-auto px-4 text-center">
-            <div class="flex justify-center gap-6 mb-6">
-                <a href="https://www.facebook.com/SanwithzWebapp" target="_blank" class="text-blue-600 transition-colors"><i class="fa-brands fa-facebook text-2xl"></i></a>
-                <a href="https://www.youtube.com/@Sanwithz" target="_blank" class="text-red-600 transition-colors"><i class="fa-brands fa-youtube text-2xl"></i></a>
-            </div>
-            <p class="text-sm text-slate-500 font-medium mb-1">
-             © <script>document.write(new Date().getFullYear());</script> Copyright | พัฒนาโดยครูสิทธิชาติ สิทธิ
-            </p>
-            <p class="text-[10px] text-slate-300 uppercase tracking-widest">Education Technology & Innovation</p>
-        </div>
-    </footer>
     </main>
+
+    <!-- ================= IMAGE MODAL (Tailwind) ================= -->
+    <div id="image-modal" class="fixed inset-0 z-[100] hidden bg-black/80 flex items-center justify-center p-4 backdrop-blur-sm transition-opacity">
+        <div class="relative max-w-4xl w-full flex justify-center">
+            <!-- Close Button -->
+            <button onclick="closeImageModal()" class="absolute -top-12 right-0 text-white hover:text-gray-300 focus:outline-none transition-colors bg-black/50 p-2 rounded-full">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <!-- Image Content -->
+            <img id="modal-image-element" src="" alt="Full Size Image" class="max-h-[85vh] object-contain rounded-lg shadow-2xl">
+        </div>
+    </div>
 
     <script>
         // ==========================================
@@ -240,6 +239,13 @@
             $('#search-input').on('keyup', function() {
                 let val = $(this).val().toLowerCase();
                 filterTable(val);
+            });
+
+            // Close image modal when clicking on the backdrop
+            $('#image-modal').on('click', function(e) {
+                if (e.target.id === 'image-modal') {
+                    closeImageModal();
+                }
             });
         });
 
@@ -423,13 +429,14 @@
                 html = '<tr><td colspan="5" class="p-8 text-center text-gray-500">ยังไม่มีข้อมูล</td></tr>';
             } else {
                 data.forEach(item => {
+                    const imgUrl = item.Image_URL || 'https://via.placeholder.com/64';
                     html += `
                     <tr class="hover:bg-gray-50 transition-colors">
                         <td class="p-4 text-sm font-medium text-gray-900">${item.Photo_ID || '-'}</td>
                         <td class="p-4">
-                            <a href="${item.Image_URL || '#'}" target="_blank">
-                                <img src="${item.Image_URL || 'https://via.placeholder.com/64'}" alt="img" class="w-16 h-16 object-cover rounded-lg shadow-sm border border-gray-200 hover:scale-105 transition-transform">
-                            </a>
+                            <div onclick="openImageModal('${imgUrl}')" class="cursor-pointer inline-block">
+                                <img src="${imgUrl}" alt="img" class="w-16 h-16 object-cover rounded-lg shadow-sm border border-gray-200 hover:scale-105 transition-transform">
+                            </div>
                         </td>
                         <td class="p-4 text-sm text-gray-700">${item.Name || '-'}</td>
                         <td class="p-4 text-sm text-gray-500">${item.CreatedAt || '-'}</td>
@@ -490,6 +497,21 @@
                     }
                 }
             })
+        }
+
+        // ==========================================
+        // IMAGE MODAL SYSTEM
+        // ==========================================
+        function openImageModal(url) {
+            $('#modal-image-element').attr('src', url);
+            $('#image-modal').removeClass('hidden').addClass('flex');
+            // Re-initialize icon in case it's missed
+            lucide.createIcons();
+        }
+
+        function closeImageModal() {
+            $('#image-modal').removeClass('flex').addClass('hidden');
+            $('#modal-image-element').attr('src', '');
         }
     </script>
 </body>
